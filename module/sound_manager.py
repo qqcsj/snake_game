@@ -24,8 +24,12 @@ class Sound:
         # 预加载所有游戏所需音效
         self.sound_dict = {
             "food_eat": self._load_single_sound("food_eat.wav"),  # 吃食物音效
+            "ai_eating": self._load_single_sound("ai_eating.wav"), # --- 新增音效 ---
             "obstacle_hit": self._load_single_sound("obstacle_hit.wav"),  # 碰撞障碍物音效
-            "wall_death": self._load_single_sound("wall_death.wav")  # 撞墙死亡音效
+            "wall_death": self._load_single_sound("wall_death.wav"),  # 撞墙死亡音效
+            "speed_up": self._load_single_sound("speed_up.wav"),  # 速度提升特殊食物音效
+            "shorten_body": self._load_single_sound("shorten_body.wav"),  # 缩短身体特殊食物音效
+            "clear_obstacles":self._load_single_sound("clear_obstacles.wav")  # 清除障碍物特殊食物音效
         }
 
         # 设置默认音效音量
@@ -109,8 +113,6 @@ class Sound:
         """恢复背景音乐播放"""
         if self.sound_available and self.bg_music_playing:
             pygame.mixer.music.unpause()
-
-
 
 
 
