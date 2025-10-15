@@ -133,6 +133,10 @@ def draw_end_screen(screen, screen_w, screen_h, sound_manager, final_score, sett
     font_option = pygame.font.SysFont("Simsun", 20, bold=True)
     font_score = pygame.font.SysFont("Simsun", 28)
     font_button = pygame.font.SysFont("Simsun", 32, bold=True)
+    # <--- 【修改 1/4】新增：为弹出窗口增加字体 --->
+    font_dialog_title = pygame.font.SysFont("Simsun", 28, bold=True)
+    font_dialog_button = pygame.font.SysFont("Simsun", 22, bold=True)
+    # <--- 【修改 1/4】结束 --->
 
     # --- 修改: 为800x800屏幕调整了按钮布局 ---
     btn_width, btn_height, btn_y_gap, btn_x_gap = 180, 45, 100, 20
@@ -164,15 +168,37 @@ def draw_end_screen(screen, screen_w, screen_h, sound_manager, final_score, sett
     }
     back_button = pygame.Rect(screen_w // 2 - 180, 710, 360, 60)
 
+    # <--- 【修改 2/4】新增：定义退出确认窗口所需的状态和UI元素 --->
+    show_exit_dialog = False  # 用于控制弹窗是否显示的标志
+    dialog_rect = pygame.Rect(screen_w // 2 - 200, screen_h // 2 - 100, 400, 200)  # 弹窗主体
+    confirm_button_rect = pygame.Rect(dialog_rect.centerx - 125, dialog_rect.bottom - 70, 100, 40)  # 确定按钮
+    cancel_button_rect = pygame.Rect(dialog_rect.centerx + 25, dialog_rect.bottom - 70, 100, 40)  # 取消按钮
+    # <--- 【修改 2/4】结束 --->
+
+
     while True:
         mouse_pos = pygame.mouse.get_pos()
 
         for event in pygame.event.get():
+            # 步骤A: 捕获窗口关闭事件(点击'X')，不再直接退出，而是设置标志位
             if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+                show_exit_dialog = True
+                continue  # 立刻进入下一轮循环，以便绘制弹窗，不再处理本轮后续事件
+
+            # 步骤B: 如果弹窗已显示，则只处理弹窗内的事件
+            if show_exit_dialog:
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    # 点击“确定”按钮，则退出游戏
+                    if confirm_button_rect.collidepoint(mouse_pos):
+                        pygame.quit()
+                        sys.exit()
+                    # 点击“取消”按钮，则关闭弹窗
+                    if cancel_button_rect.collidepoint(mouse_pos):
+                        show_exit_dialog = False
+                continue  # 关键！阻止事件继续传递到下层的主界面按钮
 
             ## --- 修改标记：在这里增加对键盘ENTER键的监听 --- ##
+            # 步骤C: 主界面事件处理 (仅在弹窗不显示时执行)
             # 如果事件是“键盘按下”
             if event.type == pygame.KEYDOWN:
                 # 并且按下的键是“回车键”（在Pygame中叫K_RETURN）
@@ -266,6 +292,36 @@ def draw_end_screen(screen, screen_w, screen_h, sound_manager, final_score, sett
         pygame.draw.rect(screen, button_color, back_button, 2, border_radius=8)
         button_text_surf = font_button.render("开始新游戏(ENTER键）", True, (255, 255, 255))
         screen.blit(button_text_surf, button_text_surf.get_rect(center=back_button.center))
+
+        # <--- 【修改 4/4】新增：在主循环末尾，根据标志位绘制退出确认窗口 --->
+        if show_exit_dialog:
+            # 1. 绘制半透明黑色遮罩，让背景变暗
+            overlay = pygame.Surface((screen_w, screen_h), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 180))  # 最后一个值180是透明度
+            screen.blit(overlay, (0, 0))
+
+            # 2. 绘制对话框背景
+            pygame.draw.rect(screen, COLOR_GRADIENT_EDGE, dialog_rect, border_radius=15)
+            pygame.draw.rect(screen, COLOR_PARTICLE_BLUE, dialog_rect, 2, border_radius=15)
+
+            # 3. 绘制对话框文字
+            dialog_text_surf = font_dialog_title.render("你确定要退出贪吃蛇吗？", True, (255, 255, 255))
+            screen.blit(dialog_text_surf, dialog_text_surf.get_rect(center=(dialog_rect.centerx, dialog_rect.top + 60)))
+
+            # 4. 绘制"确定"按钮
+            confirm_color = (255, 215, 0) if confirm_button_rect.collidepoint(mouse_pos) else (0, 191, 255)
+            pygame.draw.rect(screen, (*confirm_color, 30), confirm_button_rect, border_radius=8)
+            pygame.draw.rect(screen, confirm_color, confirm_button_rect, 2, border_radius=8)
+            confirm_text_surf = font_dialog_button.render("确定", True, (255, 255, 255))
+            screen.blit(confirm_text_surf, confirm_text_surf.get_rect(center=confirm_button_rect.center))
+
+            # 5. 绘制"取消"按钮
+            cancel_color = (255, 215, 0) if cancel_button_rect.collidepoint(mouse_pos) else (0, 191, 255)
+            pygame.draw.rect(screen, (*cancel_color, 30), cancel_button_rect, border_radius=8)
+            pygame.draw.rect(screen, cancel_color, cancel_button_rect, 2, border_radius=8)
+            cancel_text_surf = font_dialog_button.render("取消", True, (255, 255, 255))
+            screen.blit(cancel_text_surf, cancel_text_surf.get_rect(center=cancel_button_rect.center))
+        # <--- 【修改 4/4】结束 --->
 
         pygame.display.update()
         clock.tick(60)

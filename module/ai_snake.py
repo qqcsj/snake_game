@@ -1,14 +1,16 @@
-import pygame
-import random
-from .snake import Snake
-from .constant import SNAKE_SKINS  # 导入皮肤配置
-import math
+import pygame # 导入 pygame 库，这是制作游戏的基础
+import random # 导入 random 库，用于生成随机数，比如 AI 在没有目标时随机移动
+from .snake import Snake # 从当前目录下的 snake.py 文件中导入 Snake 类，AI蛇是基于普通蛇的，所以需要继承它
+from .constant import SNAKE_SKINS  # 导入皮肤配置,从当前目录下的 constant.py 文件中导入 SNAKE_SKINS 字典，这里面定义了所有蛇的皮肤颜色
+import math # 导入 math 库，用于进行数学计算，比如计算两点之间的直线距离
 
+# 定义一个名为 AISnake 的类，它继承自之前导入的 Snake 类
 class AISnake(Snake):
     """
     人机蛇类，继承自普通的Snake类，拥有独立的AI决策逻辑。
     """
 
+    # 类的初始化方法（构造函数），当创建一个新的 AISnake 对象时，这个方法会被自动调用
     def __init__(self, base_dir, skin_id, screen_w, screen_h, start_pos=None, start_dir=None, initial_length=4):
         super().__init__(base_dir, skin_id, start_pos, start_dir, initial_length=initial_length)
         self.screen_w = screen_w
